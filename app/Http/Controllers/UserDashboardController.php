@@ -221,29 +221,24 @@ class UserDashboardController extends Controller
         $totalDenda = 0;
 
         foreach ($denda as $item) {
-
-            $terlambat = $item->terlambat;
+            $terlambat = $item->terlambat ?? 0;
             $dendaFix = $item->denda;
 
             if ($item->status == 'dipinjam') {
                 $batas = Carbon::parse($item->tanggal_kembali);
-
                 if (now()->gt($batas)) {
-                    $terlambat = $batas->diffInDays(now());
+                    $terlambat = (int) floor($batas->diffInHours(now()) / 24);
                     $dendaFix = $terlambat * 5000 * $item->jumlah;
                 }
             }
-            if ($item->status == 'dikembalikan') {
-                $batas = Carbon::parse($item->tanggal_kembali);
 
-                if ($item->updated_at > $batas) {
-                   $terlambat = floor($batas->diffInDays(now()));
-                } else {
-                    $terlambat = 0;
-                }
+            if ($item->status_pembayaran == 'lunas') {
+                $dendaFix = 0;
             }
+
             $item->terlambat = $terlambat;
             $item->total_denda = $dendaFix;
+            $totalDenda += $dendaFix;
         }
         return view('user.denda', compact('denda', 'totalDenda'));
     }

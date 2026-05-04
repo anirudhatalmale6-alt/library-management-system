@@ -1,275 +1,197 @@
-@extends('user.layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Riwayat Peminjaman')
+@section('sidebar-brand', 'Anggota')
+
+@section('sidebar-nav')
+    <a href="{{ route('user.home') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        </span>
+        <span>Home</span>
+    </a>
+    <a href="{{ route('user.library') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </span>
+        <span>Library</span>
+    </a>
+    <a href="{{ route('user.riwayat') }}" class="nav-link active">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Riwayat</span>
+    </a>
+    <a href="{{ route('user.denda') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Denda</span>
+    </a>
+    <a href="{{ route('user.profile') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </span>
+        <span>Profile</span>
+    </a>
+@endsection
 
 @section('content')
+    {{-- Header with Search --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h2 class="text-xl font-bold text-slate-800 dark:text-white">Riwayat Peminjaman</h2>
+        <form method="GET" class="w-full sm:w-64">
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input type="text" name="search" class="form-input pl-9 text-sm" placeholder="Cari buku..." value="{{ request('search') }}">
+            </div>
+        </form>
+    </div>
 
-<style>
-    body {
-        background: #0f172a;
-        color: #e5e7eb;
-    }
-
-    .container {
-        padding: 20px;
-    }
-
-    .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .search-box {
-        width: 250px;
-    }
-
-    .search-box input {
-        width: 100%;
-        padding: 10px;
-        border-radius: 12px;
-        border: 1px solid #334155;
-        background: #1e293b;
-        color: #e5e7eb;
-    }
-
-    .table-box {
-        background: #1e293b;
-        padding: 20px;
-        border-radius: 16px;
-        border: 1px solid #334155;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th, td {
-        padding: 14px;
-        font-size: 13px;
-    }
-
-    th {
-        color: #94a3b8;
-        border-bottom: 1px solid #334155;
-    }
-
-    td {
-        border-bottom: 1px solid #243244;
-    }
-
-    /* STATUS */
-    .status {
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 11px;
-    }
-
-    .status.menunggu { background: rgba(245,158,11,.15); color:#fbbf24; }
-    .status.dipinjam { background: rgba(59,130,246,.15); color:#60a5fa; }
-    .status.selesai { background: rgba(34,197,94,.15); color:#4ade80; }
-    .status.terlambat { background: rgba(239,68,68,.15); color:#f87171; }
-    .status.ditolak { background: rgba(107,114,128,.15); color:#9ca3af; }
-    .status.konfirmasi { background: rgba(168,85,247,.15); color:#c084fc; }
-
-    .btn-return {
-        background: #10b981;
-        color: white;
-        border: none;
-        padding: 7px 12px;
-        border-radius: 10px;
-        cursor: pointer;
-        font-size: 12px;
-    }
-
-    /* MOBILE CARD */
-    .card-list {
-        display: none;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .card {
-        background: #1e293b;
-        padding: 15px;
-        border-radius: 14px;
-        border: 1px solid #334155;
-    }
-
-    .card h4 {
-        margin-bottom: 10px;
-    }
-
-    .card-item {
-        font-size: 13px;
-        margin-bottom: 6px;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 768px) {
-        table {
-            display: none;
-        }
-
-        .card-list {
-            display: flex;
-        }
-    }
-</style>
-
-<div class="container">
-
-    <div class="header">
-        <h2>Riwayat Peminjaman</h2>
-
-        <div class="search-box">
-            <form method="GET">
-                <input type="text" name="search" placeholder="Cari Buku..." value="{{ request('search') }}">
-            </form>
+    {{-- Desktop Table --}}
+    <div class="data-card mb-6 hidden md:block">
+        <div class="overflow-x-auto">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Judul</th>
+                        <th>Tanggal Pinjam</th>
+                        <th>Tanggal Kembali</th>
+                        <th>Status</th>
+                        <th>Denda</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($riwayats as $item)
+                        @php
+                            $terlambat = false;
+                            if ($item->status == 'dipinjam' && $item->tanggal_kembali) {
+                                $terlambat = now()->gt(\Carbon\Carbon::parse($item->tanggal_kembali));
+                            }
+                        @endphp
+                        <tr>
+                            <td class="font-medium">{{ $item->buku->judul ?? '-' }}</td>
+                            <td>{{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('d M Y') : '-' }}</td>
+                            <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d M Y') : '-' }}</td>
+                            <td>
+                                @if($item->status_pengembalian == 'menunggu')
+                                    <span class="badge-warning">Menunggu Konfirmasi</span>
+                                @elseif($item->status == 'menunggu')
+                                    <span class="badge-warning">Menunggu</span>
+                                @elseif($item->status == 'dipinjam' && $terlambat)
+                                    <span class="badge-danger">Terlambat</span>
+                                @elseif($item->status == 'dipinjam')
+                                    <span class="badge-info">Dipinjam</span>
+                                @elseif($item->status == 'dikembalikan')
+                                    <span class="badge-success">Selesai</span>
+                                @else
+                                    <span class="badge-neutral">Ditolak</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($item->denda > 0)
+                                    <span class="text-red-500 dark:text-red-400 font-semibold">
+                                        Rp {{ number_format($item->denda, 0, ',', '.') }}
+                                    </span>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($item->status == 'dipinjam' && $item->status_pengembalian != 'menunggu')
+                                    <form action="{{ route('user.return', $item->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn-success text-xs" onclick="return confirm('Ajukan pengembalian buku ini?')">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                            Kembalikan
+                                        </button>
+                                    </form>
+                                @elseif($item->status_pengembalian == 'menunggu')
+                                    <span class="text-xs text-purple-500 dark:text-purple-400 font-medium">Menunggu petugas</span>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-slate-400">Tidak ada data</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <div class="table-box">
-
-        {{-- DESKTOP TABLE --}}
-        <table>
-            <thead>
-                <tr>
-                    <th>Judul</th>
-                    <th>Tanggal Pinjam</th>
-                    <th>Tanggal Kembali</th>
-                    <th>Status</th>
-                    <th>Denda</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($riwayats as $item)
-                    @php
-                        $terlambat = false;
-                        if ($item->status == 'dipinjam' && $item->tanggal_kembali) {
-                            $terlambat = now()->gt(\Carbon\Carbon::parse($item->tanggal_kembali));
-                        }
-                    @endphp
-
-                    <tr>
-                        <td>{{ $item->buku->judul ?? '-' }}</td>
-                        <td>{{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('d M Y') : '-' }}</td>
-                        <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d M Y') : '-' }}</td>
-
-                        <td>
-                            @if ($item->status_pengembalian == 'menunggu')
-                                <span class="status konfirmasi">Menunggu Konfirmasi</span>
-                            @elseif($item->status == 'menunggu')
-                                <span class="status menunggu">Menunggu</span>
+    {{-- Mobile Cards --}}
+    <div class="md:hidden space-y-4 mb-6">
+        @forelse($riwayats as $item)
+            @php
+                $terlambat = false;
+                if ($item->status == 'dipinjam' && $item->tanggal_kembali) {
+                    $terlambat = now()->gt(\Carbon\Carbon::parse($item->tanggal_kembali));
+                }
+            @endphp
+            <div class="data-card">
+                <div class="data-card-body">
+                    <h4 class="font-semibold text-slate-800 dark:text-white mb-3">{{ $item->buku->judul ?? '-' }}</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 dark:text-slate-400">Pinjam</span>
+                            <span class="text-slate-700 dark:text-slate-200">{{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('d M Y') : '-' }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 dark:text-slate-400">Kembali</span>
+                            <span class="text-slate-700 dark:text-slate-200">{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d M Y') : '-' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 dark:text-slate-400">Status</span>
+                            @if($item->status_pengembalian == 'menunggu')
+                                <span class="badge-warning">Menunggu Konfirmasi</span>
                             @elseif($item->status == 'dipinjam' && $terlambat)
-                                <span class="status terlambat">Terlambat</span>
+                                <span class="badge-danger">Terlambat</span>
                             @elseif($item->status == 'dipinjam')
-                                <span class="status dipinjam">Dipinjam</span>
+                                <span class="badge-info">Dipinjam</span>
                             @elseif($item->status == 'dikembalikan')
-                                <span class="status selesai">Selesai</span>
+                                <span class="badge-success">Selesai</span>
                             @else
-                                <span class="status ditolak">Ditolak</span>
+                                <span class="badge-neutral">Ditolak</span>
                             @endif
-                        </td>
-
-                        <td>
-                            @if ($item->denda > 0)
-                                <span style="color:#f87171;font-weight:600;">
-                                    Rp {{ number_format($item->denda, 0, ',', '.') }}
-                                </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500 dark:text-slate-400">Denda</span>
+                            @if($item->denda > 0)
+                                <span class="text-red-500 dark:text-red-400 font-semibold">Rp {{ number_format($item->denda, 0, ',', '.') }}</span>
                             @else
-                                -
+                                <span class="text-slate-400">-</span>
                             @endif
-                        </td>
-
-                        <td>
-                            @if ($item->status == 'dipinjam' && $item->status_pengembalian != 'menunggu')
-                                <form action="{{ route('user.return', $item->id) }}" method="POST">
-                                    @csrf
-                                    <button class="btn-return" onclick="return confirm('Ajukan pengembalian buku ini?')">
-                                        Kembalikan
-                                    </button>
-                                </form>
-                            @elseif($item->status_pengembalian == 'menunggu')
-                                <span style="font-size:12px;color:#c084fc;">
-                                    Menunggu petugas
-                                </span>
-                            @else
-                                -
-                            @endif
-                        </td>
-                    </tr>
-
-                @empty
-                    <tr>
-                        <td colspan="6" style="text-align:center;">Tidak ada data</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-
-        {{-- MOBILE CARD --}}
-        <div class="card-list">
-            @foreach ($riwayats as $item)
-                @php
-                    $terlambat = false;
-                    if ($item->status == 'dipinjam' && $item->tanggal_kembali) {
-                        $terlambat = now()->gt(\Carbon\Carbon::parse($item->tanggal_kembali));
-                    }
-                @endphp
-
-                <div class="card">
-                    <h4>{{ $item->buku->judul ?? '-' }}</h4>
-
-                    <div class="card-item">📅 Pinjam: {{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('d M Y') : '-' }}</div>
-                    <div class="card-item">📆 Kembali: {{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d M Y') : '-' }}</div>
-
-                    <div class="card-item">
-                        Status:
-                        @if ($item->status_pengembalian == 'menunggu')
-                            <span class="status konfirmasi">Menunggu</span>
-                        @elseif($item->status == 'dipinjam' && $terlambat)
-                            <span class="status terlambat">Terlambat</span>
-                        @elseif($item->status == 'dipinjam')
-                            <span class="status dipinjam">Dipinjam</span>
-                        @elseif($item->status == 'dikembalikan')
-                            <span class="status selesai">Selesai</span>
-                        @else
-                            <span class="status ditolak">Ditolak</span>
-                        @endif
+                        </div>
                     </div>
-
-                    <div class="card-item">
-                        💰 Denda:
-                        @if ($item->denda > 0)
-                            Rp {{ number_format($item->denda, 0, ',', '.') }}
-                        @else
-                            -
-                        @endif
-                    </div>
-
-                    @if ($item->status == 'dipinjam' && $item->status_pengembalian != 'menunggu')
-                        <form action="{{ route('user.return', $item->id) }}" method="POST">
+                    @if($item->status == 'dipinjam' && $item->status_pengembalian != 'menunggu')
+                        <form action="{{ route('user.return', $item->id) }}" method="POST" class="mt-4">
                             @csrf
-                            <button class="btn-return">Kembalikan</button>
+                            <button type="submit" class="btn-success w-full justify-center" onclick="return confirm('Ajukan pengembalian buku ini?')">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                Kembalikan
+                            </button>
                         </form>
                     @endif
                 </div>
-            @endforeach
-        </div>
-
+            </div>
+        @empty
+            <div class="data-card">
+                <div class="data-card-body text-center py-8 text-slate-400">
+                    Tidak ada data
+                </div>
+            </div>
+        @endforelse
     </div>
 
+    {{-- Pagination --}}
     <div class="pagination-wrapper">
         {{ $riwayats->links() }}
     </div>
-
-</div>
-
 @endsection

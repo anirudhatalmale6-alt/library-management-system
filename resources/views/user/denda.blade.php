@@ -1,269 +1,57 @@
-@extends('user.layouts.app')
+@extends('layouts.app')
+
+@section('title', 'Denda')
+@section('sidebar-brand', 'Anggota')
+
+@section('sidebar-nav')
+    <a href="{{ route('user.home') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        </span>
+        <span>Home</span>
+    </a>
+    <a href="{{ route('user.library') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </span>
+        <span>Library</span>
+    </a>
+    <a href="{{ route('user.riwayat') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Riwayat</span>
+    </a>
+    <a href="{{ route('user.denda') }}" class="nav-link active">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Denda</span>
+    </a>
+    <a href="{{ route('user.profile') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </span>
+        <span>Profile</span>
+    </a>
+@endsection
 
 @section('content')
-    <style>
-        body {
-            background: #0f172a;
-            color: #e5e7eb;
-        }
+<div x-data="{ showModal: false, modalId: null, modalAmount: 0, payMethod: '' }">
 
-        .main-content {
-            padding: 25px;
-        }
-
-        .alert {
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-size: 13px;
-        }
-
-        .success {
-            background: rgba(34, 197, 94, .15);
-            color: #4ade80;
-        }
-
-        .error {
-            background: rgba(239, 68, 68, .15);
-            color: #f87171;
-        }
-
-        .card-denda {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            padding: 25px;
-            border-radius: 18px;
-            margin-bottom: 25px;
-        }
-
-        .card-denda h2 {
-            font-size: 28px;
-            margin-top: 10px;
-        }
-
-        .card-table {
-            background: #1e293b;
-            padding: 20px;
-            border-radius: 18px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            padding: 14px;
-            font-size: 13px;
-        }
-
-        th {
-            color: #94a3b8;
-            border-bottom: 1px solid #334155;
-        }
-
-        td {
-            border-bottom: 1px solid #243244;
-        }
-
-        .badge {
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 11px;
-        }
-
-        .merah {
-            background: rgba(239, 68, 68, .15);
-            color: #f87171;
-        }
-
-        .hijau {
-            background: rgba(34, 197, 94, .15);
-            color: #4ade80;
-        }
-
-        .orange {
-            background: rgba(245, 158, 11, .15);
-            color: #fbbf24;
-        }
-
-        .btn-bayar {
-            background: #3b82f6;
-            padding: 8px 14px;
-            border-radius: 10px;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .card-list {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 15px;
-            }
-
-            table {
-                display: none;
-            }
-
-            .card-list {
-                display: flex;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .card {
-                background: #1e293b;
-                padding: 15px;
-                border-radius: 14px;
-                border: 1px solid #334155;
-            }
-
-            .card-item {
-                font-size: 13px;
-                margin-bottom: 6px;
-            }
-
-            .card .btn-bayar {
-                width: 100%;
-                margin-top: 10px;
-            }
-        }
-
-        /* MODAL */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, .6);
-            z-index: 999;
-        }
-
-        .modal-content {
-            background: #1e293b;
-            width: 400px;
-            max-width: 90%;
-            margin: 10% auto;
-            padding: 20px;
-            border-radius: 15px;
-        }
-
-        select,
-        input[type=file] {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            border-radius: 10px;
-            background: #0f172a;
-            border: 1px solid #334155;
-            color: white;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .btn-primary {
-            background: #3b82f6;
-            color: white;
-            padding: 10px;
-            border-radius: 10px;
-            border: none;
-            flex: 1;
-        }
-
-        .btn-secondary {
-            background: #334155;
-            color: white;
-            padding: 10px;
-            border-radius: 10px;
-            border: none;
-            flex: 1;
-        }
-
-        .qr-box {
-            background: #0f172a;
-            border: 1px solid #334155;
-            padding: 15px;
-            border-radius: 12px;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .qr {
-            width: 120px;
-            margin-bottom: 8px;
-        }
-
-        .qr-text {
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        .action-group {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-modern {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.25s;
-            border: 1px solid transparent;
-        }
-
-        /* STRUK */
-        .btn-struk {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: white;
-        }
-
-        .btn-struk:hover {
-            transform: translateY(-2px);
-        }
-
-        /* PDF */
-        .btn-pdf {
-            background: rgba(59, 130, 246, .1);
-            color: #93c5fd;
-            border: 1px solid rgba(59, 130, 246, .3);
-        }
-
-        .btn-pdf:hover {
-            background: #3b82f6;
-            color: white;
-        }
-    </style>
-
-    <div class="main-content">
-
-        {{-- ALERT --}}
-        @if (session('success'))
-            <div class="alert success">{{ session('success') }}</div>
-        @endif
-
-        {{-- TOTAL --}}
-        <div class="card-denda">
-            <h5>Total Denda Aktif</h5>
-            <h2>Rp {{ number_format($totalDenda, 0, ',', '.') }}</h2>
+    {{-- Total Denda Card --}}
+    <div class="stat-card mb-6" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); border-color: transparent;">
+        <div class="stat-icon bg-white/20 text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
+        <div class="stat-label" style="color: rgba(255,255,255,0.7);">Total Denda Aktif</div>
+        <div class="stat-value" style="color: white;">Rp {{ number_format($totalDenda, 0, ',', '.') }}</div>
+    </div>
 
-        {{-- TABLE --}}
-        <div class="card-table">
-            <table>
+    {{-- Desktop Table --}}
+    <div class="data-card mb-6 hidden md:block">
+        <div class="overflow-x-auto">
+            <table class="table-modern">
                 <thead>
                     <tr>
                         <th>Judul</th>
@@ -273,208 +61,194 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
-                    @foreach ($denda as $item)
-                        <tr>
-                            <td>{{ $item->buku->judul }}</td>
-
-                            <td>
-                                {{ $item->terlambat ?? 0 }} Hari
-
-                                @if ($item->terlambat > 0)
-                                    <div style="font-size:11px; color:#f87171;">
-                                        Terlambat
-                                    </div>
-                                @else
-                                    <div style="font-size:11px; color:#4ade80;">
-                                        Tepat Waktu
-                                    </div>
-                                @endif
-                            </td>
-
-                            <td>
-                                Rp {{ number_format($item->total_denda, 0, ',', '.') }}
-                            </td>
-
-                            <td>
-                                <span
-                                    class="badge 
-                        {{ $item->status_pembayaran == 'belum'
-                            ? 'merah'
-                            : ($item->status_pembayaran == 'menunggu'
-                                ? 'orange'
-                                : 'hijau') }}">
-                                    {{ $item->status_pembayaran }}
-                                </span>
-                            </td>
-
-                            <td>
-                                @if ($item->status_pembayaran == 'belum' && $item->total_denda > 0)
-                                    <button class="btn-bayar"
-                                        onclick="openModal({{ $item->id }}, {{ $item->total_denda }})">
-                                        Bayar
-                                    </button>
-                                @endif
-
-                                @if ($item->status_pembayaran == 'lunas')
-                                    <div class="action-group">
-                                        <a href="{{ route('user.struk', $item->id) }}" target="_blank"
-                                            class="btn-modern btn-struk">
-                                            🧾 Struk
-                                        </a>
-
-                                        <a href="{{ route('user.struk.pdf', $item->id) }}" class="btn-modern btn-pdf">
-                                            📄 PDF
-                                        </a>
-                                    </div>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-            {{-- MOBILE --}}
-            <div class="card-list">
-                @foreach ($denda as $item)
-                    <div class="card">
-
-                        <h4>{{ $item->buku->judul }}</h4>
-
-                        <div class="card-item">
-                            ⏱ Terlambat:
-                            <strong>{{ $item->terlambat ?? 0 }} Hari</strong>
-
-                            @if ($item->terlambat > 0)
-                                <div style="font-size:11px; color:#f87171;">
-                                    Terlambat
-                                </div>
+                    @forelse($denda as $item)
+                    <tr>
+                        <td class="font-medium">{{ $item->buku->judul }}</td>
+                        <td>
+                            <span class="font-semibold">{{ $item->terlambat ?? 0 }} Hari</span>
+                            @if($item->terlambat > 0)
+                                <div class="text-xs text-red-500 dark:text-red-400 mt-0.5">Terlambat</div>
                             @else
-                                <div style="font-size:11px; color:#4ade80;">
-                                    Tepat Waktu
-                                </div>
+                                <div class="text-xs text-emerald-500 dark:text-emerald-400 mt-0.5">Tepat Waktu</div>
                             @endif
-                        </div>
-
-                        <div class="card-item">
-                            💰 Denda:
-                            <strong>Rp {{ number_format($item->total_denda, 0, ',', '.') }}</strong>
-                        </div>
-
-                        <div class="card-item">
-                            Status:
-                            <span
-                                class="badge 
-                    {{ $item->status_pembayaran == 'belum'
-                        ? 'merah'
-                        : ($item->status_pembayaran == 'menunggu'
-                            ? 'orange'
-                            : 'hijau') }}">
-                                {{ $item->status_pembayaran }}
-                            </span>
-                        </div>
-
-                        {{-- ACTION --}}
-                        <div style="margin-top:10px;">
-
-                            @if ($item->status_pembayaran == 'belum' && $item->total_denda > 0)
-                                <button class="btn-bayar"
-                                    onclick="openModal({{ $item->id }}, {{ $item->total_denda }})">
-                                    Bayar Sekarang
+                        </td>
+                        <td class="font-semibold">Rp {{ number_format($item->total_denda, 0, ',', '.') }}</td>
+                        <td>
+                            @if($item->status_pembayaran == 'belum')
+                                <span class="badge-danger">belum</span>
+                            @elseif($item->status_pembayaran == 'menunggu')
+                                <span class="badge-warning">menunggu</span>
+                            @else
+                                <span class="badge-success">lunas</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($item->status_pembayaran == 'belum' && $item->total_denda > 0)
+                                <button class="btn-primary text-xs"
+                                        @click="showModal = true; modalId = {{ $item->id }}; modalAmount = {{ $item->total_denda }}; payMethod = '';">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                    Bayar
                                 </button>
                             @endif
-
-                            @if ($item->status_pembayaran == 'lunas')
-                                <div class="action-group" style="margin-top:8px;">
-                                    <a href="{{ route('user.struk', $item->id) }}" target="_blank"
-                                        class="btn-modern btn-struk">
-                                        🧾 Struk
+                            @if($item->status_pembayaran == 'lunas')
+                                <div class="flex gap-2">
+                                    <a href="{{ route('user.struk', $item->id) }}" target="_blank" class="btn-primary text-xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        Struk
                                     </a>
-
-                                    <a href="{{ route('user.struk.pdf', $item->id) }}" class="btn-modern btn-pdf">
-                                        📄 PDF
+                                    <a href="{{ route('user.struk.pdf', $item->id) }}" class="btn-secondary text-xs">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        PDF
                                     </a>
                                 </div>
                             @endif
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-slate-400">Tidak ada denda</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Mobile Cards --}}
+    <div class="md:hidden space-y-4 mb-6">
+        @forelse($denda as $item)
+        <div class="data-card">
+            <div class="data-card-body">
+                <h4 class="font-semibold text-slate-800 dark:text-white mb-3">{{ $item->buku->judul }}</h4>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Terlambat</span>
+                        <div class="text-right">
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ $item->terlambat ?? 0 }} Hari</span>
+                            @if($item->terlambat > 0)
+                                <div class="text-xs text-red-500 dark:text-red-400">Terlambat</div>
+                            @else
+                                <div class="text-xs text-emerald-500 dark:text-emerald-400">Tepat Waktu</div>
+                            @endif
                         </div>
                     </div>
-                @endforeach
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Denda</span>
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">Rp {{ number_format($item->total_denda, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 dark:text-slate-400">Status</span>
+                        @if($item->status_pembayaran == 'belum')
+                            <span class="badge-danger">belum</span>
+                        @elseif($item->status_pembayaran == 'menunggu')
+                            <span class="badge-warning">menunggu</span>
+                        @else
+                            <span class="badge-success">lunas</span>
+                        @endif
+                    </div>
+                </div>
+                @if($item->status_pembayaran == 'belum' && $item->total_denda > 0)
+                    <button class="btn-primary w-full justify-center mt-4"
+                            @click="showModal = true; modalId = {{ $item->id }}; modalAmount = {{ $item->total_denda }}; payMethod = '';">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        Bayar Sekarang
+                    </button>
+                @endif
+                @if($item->status_pembayaran == 'lunas')
+                    <div class="flex gap-2 mt-4">
+                        <a href="{{ route('user.struk', $item->id) }}" target="_blank" class="btn-primary flex-1 justify-center text-xs">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Struk
+                        </a>
+                        <a href="{{ route('user.struk.pdf', $item->id) }}" class="btn-secondary flex-1 justify-center text-xs">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            PDF
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
-    </div>
-    </div>
-
-    {{-- MODAL --}}
-    <div id="modalBayar" class="modal" onclick="outsideClick(event)">
-        <div class="modal-content">
-            <h3>Bayar Denda</h3>
-            <h2 id="totalBayar">Rp 0</h2>
-
-            <form id="formBayar" method="POST" enctype="multipart/form-data">
-                @csrf
-
-                <label>Metode</label>
-                <select name="metode" id="metode" onchange="toggleBukti()" required>
-                    <option value="">-- Pilih --</option>
-                    <option value="offline">Offline</option>
-                    <option value="online">Online</option>
-                </select>
-
-                <div id="buktiField" style="display:none;">
-                    <div class="qr-box">
-                        <img src="{{ asset('images/Qr.jpeg') }}" class="qr">
-                        <div class="qr-text">Scan untuk pembayaran</div>
-                    </div>
-
-                    <label>Bukti</label>
-                    <input type="file" name="bukti" id="bukti">
-                </div>
-
-                <div class="modal-actions">
-                    <button type="submit" class="btn-primary">Kirim</button>
-                    <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
-                </div>
-            </form>
+        @empty
+        <div class="data-card">
+            <div class="data-card-body text-center py-8 text-slate-400">
+                Tidak ada denda
+            </div>
         </div>
+        @endforelse
     </div>
 
-    {{-- PAGINATION --}}
+    {{-- Pagination --}}
     <div class="pagination-wrapper">
         {{ $denda->links() }}
     </div>
 
-    <script>
-        function openModal(id, denda) {
-            document.getElementById('modalBayar').style.display = 'block';
+    {{-- Payment Modal --}}
+    <div x-show="showModal"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @click.self="showModal = false"
+         class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+         x-cloak>
+        <div x-show="showModal"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
+             @click.stop
+             class="data-card w-full max-w-md">
+            <div class="data-card-header">
+                <h3 class="text-lg font-bold text-slate-800 dark:text-white">Bayar Denda</h3>
+                <button @click="showModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="data-card-body">
+                <div class="text-center mb-6">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">Total Pembayaran</p>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white" x-text="'Rp ' + modalAmount.toLocaleString('id-ID')"></p>
+                </div>
 
-            denda = parseInt(denda);
-            document.getElementById('totalBayar').innerText = 'Rp ' + denda.toLocaleString('id-ID');
+                <form :action="'{{ route('user.bayar', ':id') }}'.replace(':id', modalId)" method="POST" enctype="multipart/form-data">
+                    @csrf
 
-            let url = "{{ route('user.bayar', ':id') }}";
-            document.getElementById('formBayar').action = url.replace(':id', id);
-        }
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Metode Pembayaran</label>
+                        <select name="metode" x-model="payMethod" required class="form-input">
+                            <option value="">-- Pilih --</option>
+                            <option value="offline">Offline</option>
+                            <option value="online">Online</option>
+                        </select>
+                    </div>
 
-        function closeModal() {
-            document.getElementById('modalBayar').style.display = 'none';
-        }
+                    <div x-show="payMethod === 'online'" x-transition class="mb-4">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 text-center mb-3">
+                            <img src="{{ asset('images/Qr.jpeg') }}" class="w-28 h-28 mx-auto rounded-lg mb-2 object-contain">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Scan untuk pembayaran</p>
+                        </div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Bukti Pembayaran</label>
+                        <input type="file" name="bukti" class="form-input text-sm" :required="payMethod === 'online'">
+                    </div>
 
-        function outsideClick(e) {
-            if (e.target.id === 'modalBayar') closeModal();
-        }
+                    <div class="flex gap-3">
+                        <button type="submit" class="btn-primary flex-1 justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Kirim
+                        </button>
+                        <button type="button" @click="showModal = false" class="btn-secondary flex-1 justify-center">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
-        function toggleBukti() {
-            let metode = document.getElementById('metode').value;
-            let box = document.getElementById('buktiField');
-            let input = document.getElementById('bukti');
-
-            if (metode === 'online') {
-                box.style.display = 'block';
-                input.required = true;
-            } else {
-                box.style.display = 'none';
-                input.required = false;
-            }
-        }
-    </script>
+</div>
 @endsection

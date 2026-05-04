@@ -1,196 +1,96 @@
-@extends('user.layouts.app')
+@extends('layouts.app')
+
+@section('title', 'Library')
+@section('sidebar-brand', 'Anggota')
+
+@section('sidebar-nav')
+    <a href="{{ route('user.home') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        </span>
+        <span>Home</span>
+    </a>
+    <a href="{{ route('user.library') }}" class="nav-link active">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </span>
+        <span>Library</span>
+    </a>
+    <a href="{{ route('user.riwayat') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Riwayat</span>
+    </a>
+    <a href="{{ route('user.denda') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Denda</span>
+    </a>
+    <a href="{{ route('user.profile') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </span>
+        <span>Profile</span>
+    </a>
+@endsection
 
 @section('content')
-    <style>
-        body {
-            background: #0f172a;
-            color: #e5e7eb;
-        }
-
-        .container {
-            padding: 20px;
-        }
-
-        /* TOP BAR */
-        .top-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-            background: #1e293b;
-            color: #e5e7eb;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        .search-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-        }
-
-        /* KATEGORI */
-        .kategori-bar {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            margin-bottom: 20px;
-            padding-bottom: 5px;
-        }
-
-        .kategori-item {
-            padding: 8px 16px;
-            background: #1e293b;
-            border-radius: 999px;
-            border: 1px solid #334155;
-            white-space: nowrap;
-            text-decoration: none;
-            color: #cbd5e1;
-            transition: 0.2s;
-            font-size: 13px;
-        }
-
-        .kategori-item.active,
-        .kategori-item:hover {
-            background: #3b82f6;
-            color: white;
-            border-color: #3b82f6;
-            transform: translateY(-1px);
-        }
-
-        /* GRID */
-        .book-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        /* CARD */
-        .book-item {
-            background: #1e293b;
-            padding: 12px;
-            border-radius: 14px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-            text-align: center;
-            text-decoration: none;
-            color: #e5e7eb;
-            transition: 0.25s;
-            position: relative;
-            border: 1px solid #334155;
-        }
-
-        .book-item:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.15);
-            border-color: #3b82f6;
-        }
-
-        /* COVER */
-        .book-item img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 10px;
-        }
-
-        /* BADGE */
-        .badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(59, 130, 246, 0.9);
-            color: white;
-            font-size: 10px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            backdrop-filter: blur(6px);
-        }
-
-        /* TEXT */
-        .book-item h4 {
-            font-size: 14px;
-            margin-top: 10px;
-            font-weight: 600;
-            color: #f1f5f9;
-        }
-
-        .book-item p {
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        @media (max-width: 768px) {
-            .book-list {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 12px;
-            }
-
-            .book-item img {
-                height: 140px;
-            }
-
-            .book-item h4 {
-                font-size: 13px;
-            }
-
-            .book-item p {
-                font-size: 11px;
-            }
-        }
-    </style>
-
-    <div class="container">
-
-        {{-- SEARCH --}}
-        <form method="GET" class="top-bar">
-            <input type="text" name="search" class="search-input" placeholder="Cari buku..." value="{{ request('search') }}">
-        </form>
-
-        {{-- KATEGORI --}}
-        <div class="kategori-bar">
-            <a href="{{ url()->current() }}" class="kategori-item {{ !request('kategori') ? 'active' : '' }}">
-                Semua
-            </a>
-
-            @foreach ($kategoris as $k)
-                <a href="{{ url()->current() }}?kategori={{ $k->id }}&search={{ request('search') }}"
-                    class="kategori-item {{ request('kategori') == $k->id ? 'active' : '' }}">
-                    {{ $k->nama }}
-                </a>
-            @endforeach
+    {{-- Search --}}
+    <form method="GET" class="mb-4">
+        <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </span>
+            <input type="text" name="search" class="form-input pl-10" placeholder="Cari buku..." value="{{ request('search') }}">
         </div>
+    </form>
 
-        {{-- GRID BOOK --}}
-        <div class="book-list">
-            @forelse($books as $book)
-                <a href="{{ route('user.buku.detail', $book->id) }}" class="book-item">
+    {{-- Category Filters --}}
+    <div class="flex gap-2 overflow-x-auto pb-3 mb-6 scrollbar-thin">
+        <a href="{{ url()->current() }}"
+           class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 border
+                  {{ !request('kategori') ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:-translate-y-0.5' }}">
+            Semua
+        </a>
+        @foreach($kategoris as $k)
+        <a href="{{ url()->current() }}?kategori={{ $k->id }}&search={{ request('search') }}"
+           class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 border
+                  {{ request('kategori') == $k->id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:-translate-y-0.5' }}">
+            {{ $k->nama }}
+        </a>
+        @endforeach
+    </div>
 
-                    @if ($book->kategori)
-                        <div class="badge">{{ $book->kategori->nama }}</div>
-                    @endif
-
-                    <img src="{{ $book->cover ? asset('storage/' . $book->cover) : 'https://via.placeholder.com/150' }}">
-
-                    <h4>{{ \Illuminate\Support\Str::limit($book->judul, 25) }}</h4>
-                    <p>{{ $book->penulis }}</p>
-                </a>
-            @empty
-                <p style="text-align:center; grid-column:1/-1; color:#94a3b8;">
-                    Tidak ada buku ditemukan
-                </p>
-            @endforelse
+    {{-- Book Grid --}}
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 mb-6">
+        @forelse($books as $book)
+        <a href="{{ route('user.buku.detail', $book->id) }}"
+           class="group data-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+            <div class="relative">
+                <img src="{{ $book->cover ? asset('storage/' . $book->cover) : 'https://via.placeholder.com/150' }}"
+                     alt="{{ $book->judul }}"
+                     class="w-full h-44 sm:h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                @if($book->kategori)
+                <span class="absolute top-2 right-2 badge-info text-xs">{{ $book->kategori->nama }}</span>
+                @endif
+            </div>
+            <div class="p-3">
+                <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">{{ \Illuminate\Support\Str::limit($book->judul, 25) }}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">{{ $book->penulis }}</p>
+            </div>
+        </a>
+        @empty
+        <div class="col-span-full py-16 text-center">
+            <svg class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Tidak ada buku ditemukan</p>
         </div>
+        @endforelse
+    </div>
 
-        {{-- PAGINATION --}}
-        <div class="pagination-wrapper">
-            {{ $books->links() }}
-        </div>
-
+    {{-- Pagination --}}
+    <div class="pagination-wrapper">
+        {{ $books->links() }}
     </div>
 @endsection

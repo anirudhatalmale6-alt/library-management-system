@@ -65,7 +65,7 @@ class LoginController extends Controller
         $hasil = null;
 
         try {
-            $response = Http::timeout(5)->post('http://127.0.0.1:8001/cek', [
+            $response = Http::timeout(5)->post(config('services.ai_security.url', 'http://127.0.0.1:8001/cek'), [
                 'jam_login'   => $jam_login,
                 'ip_luar'     => $ip_luar,
                 'device_baru' => $device_baru,

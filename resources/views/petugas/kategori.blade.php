@@ -1,252 +1,125 @@
-@extends('petugas.layouts.app')
+@extends('layouts.app')
 @section('title', 'Kelola Kategori')
+@section('sidebar-brand', 'Petugas')
+
+@section('sidebar-nav')
+    <a href="{{ route('petugas.home') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        </span>
+        <span>Dashboard</span>
+    </a>
+    <a href="{{ route('petugas.anggota') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </span>
+        <span>Kelola Anggota</span>
+    </a>
+    <a href="{{ route('petugas.kategori') }}" class="nav-link active">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+        </span>
+        <span>Kelola Kategori</span>
+    </a>
+    <a href="{{ route('petugas.buku') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </span>
+        <span>Kelola Buku</span>
+    </a>
+    <a href="{{ route('petugas.peminjaman') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        </span>
+        <span>Peminjaman</span>
+    </a>
+    <a href="{{ route('petugas.pengembalian') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        </span>
+        <span>Pengembalian</span>
+    </a>
+    <a href="{{ route('petugas.denda') }}" class="nav-link">
+        <span class="nav-icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span>Kelola Denda</span>
+    </a>
+@endsection
 
 @section('content')
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            overflow-x: hidden;
-        }
-
-        /* ================= CARD ================= */
-        .card {
-            background: #fff;
-            padding: 20px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-        }
-
-        /* ================= FORM ================= */
-        .input-group {
-            display: flex;
-            gap: 10px;
-        }
-
-        .input-group input {
-            flex: 1;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .input-group button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-
-        /* ================= TABLE ================= */
-        .table-wrapper {
-            width: 100%;
-            overflow: hidden;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            text-align: left;
-            font-size: 14px;
-            color: #6b7280;
-            padding: 10px;
-        }
-
-        td {
-            padding: 12px 10px;
-            overflow: hidden;
-        }
-
-        tbody tr {
-            border-top: 1px solid #e5e7eb;
-        }
-
-        /* ================= BUTTON ================= */
-        .btn-delete {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: block;
-            margin: 8px auto 0 auto;
-            width: fit-content;
-        }
-
-        .btn-disabled {
-            background: #9ca3af;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        td form {
-            width: 100%;
-            text-align: center;
-            margin: 0;
-        }
-
-        /* ================= EMPTY ================= */
-        .empty {
-            text-align: center;
-            padding: 20px;
-            color: #9ca3af;
-        }
-
-        /* ================= PAGINATION ================= */
-        .pagination-wrapper {
-            margin-top: 15px;
-            display: flex;
-            justify-content: center;
-        }
-
-        /* ================= RESPONSIVE ================= */
-        @media (max-width: 768px) {
-
-            .card {
-                padding: 15px;
-            }
-
-            h3 {
-                font-size: 18px;
-            }
-
-            h5 {
-                font-size: 16px;
-            }
-
-            .input-group {
-                flex-direction: column;
-            }
-
-            .input-group button {
-                width: 100%;
-            }
-
-            table,
-            thead,
-            tbody,
-            tr,
-            td,
-            th {
-                display: block;
-                width: 100%;
-            }
-
-            thead {
-                display: none;
-            }
-
-            tr {
-                background: #fff;
-                margin-bottom: 10px;
-                padding: 12px;
-                border-radius: 12px;
-                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-                overflow: hidden;
-            }
-
-            td {
-                padding: 8px 0;
-                border: none;
-            }
-
-            td::before {
-                content: attr(data-label);
-                font-weight: bold;
-                display: block;
-                color: #6b7280;
-                font-size: 12px;
-                margin-bottom: 3px;
-            }
-
-            .btn-delete {
-                width: 100%;
-                max-width: 250px;
-                margin: 10px 0 0 0;
-            }
-
-            td form {
-                text-align: left;
-            }
-        }
-    </style>
-
-    <h3 class="page-title">Kelola Kategori</h3>
-
-    {{-- FORM TAMBAH --}}
-    <div class="card">
-        <h5>Tambah Kategori</h5>
-        <form method="POST" action="{{ route('petugas.kategori.store') }}">
-            @csrf
-            <div class="input-group">
-                <input type="text" name="nama" placeholder="Masukkan nama kategori..." required>
-                <button type="submit">Tambah</button>
-            </div>
-        </form>
+    {{-- Header --}}
+    <div class="mb-6">
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Kelola Kategori</h2>
     </div>
 
-    {{-- DATA --}}
-    <div class="card">
-        <h5>Data Kategori</h5>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nama Kategori</th>
-                        <th width="120">Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($data as $k)
-                        <tr>
-                            <td data-label="Nama Kategori">
-                                {{ $k->nama }}
-                                <br>
-                                <small style="color: gray;">
-                                    {{ $k->bukus_count }} buku
-                                </small>
-                            </td>
-
-                            <td data-label="Aksi">
-                                @if ($k->bukus_count > 0)
-                                    <button class="btn-delete btn-disabled" disabled>
-                                        Tidak bisa
-                                    </button>
-                                @else
-                                    <form action="{{ route('petugas.kategori.delete', $k->id) }}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="btn-delete"
-                                            onclick="return confirm('Hapus kategori ini?')">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="2" class="empty">
-                                Belum ada kategori
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    {{-- Add Category Form --}}
+    <div class="data-card mb-6">
+        <div class="data-card-header">
+            <h3>Tambah Kategori</h3>
         </div>
+        <div class="data-card-body">
+            <form method="POST" action="{{ route('petugas.kategori.store') }}" class="flex flex-col sm:flex-row gap-3">
+                @csrf
+                <input type="text" name="nama" class="form-input flex-1" placeholder="Masukkan nama kategori..." required>
+                <button type="submit" class="btn-primary">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Tambah
+                </button>
+            </form>
+        </div>
+    </div>
 
-        {{-- PAGINATION --}}
+    {{-- Category Table --}}
+    <div class="data-card">
+        <div class="data-card-header">
+            <h3>Data Kategori</h3>
+        </div>
+        <div class="data-card-body p-0">
+            <div class="overflow-x-auto">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Nama Kategori</th>
+                            <th>Jumlah Buku</th>
+                            <th class="w-32">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($data as $k)
+                            <tr>
+                                <td class="font-medium">{{ $k->nama }}</td>
+                                <td>
+                                    <span class="badge-info">{{ $k->bukus_count }} buku</span>
+                                </td>
+                                <td>
+                                    @if ($k->bukus_count > 0)
+                                        <span class="badge-neutral text-xs">Tidak bisa dihapus</span>
+                                    @else
+                                        <form action="{{ route('petugas.kategori.delete', $k->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger text-xs px-3 py-1.5">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="text-center text-slate-400 dark:text-slate-500 py-8">Belum ada kategori</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- Pagination --}}
+    <div class="mt-4 flex justify-center">
         <div class="pagination-wrapper">
             {{ $data->links() }}
         </div>

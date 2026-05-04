@@ -1,275 +1,30 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>@yield('title', 'Dashboard Kepala')</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+@section('sidebar-brand', 'Kepala')
 
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: #f1f5f9;
-        }
-
-        .dashboard {
-            display: flex;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            background: linear-gradient(180deg, #0f172a, #1e293b);
-            color: white;
-            padding: 20px;
-            position: fixed;
-        }
-
-        .sidebar h2 {
-            margin-bottom: 30px;
-        }
-
-        .sidebar ul {
-            list-style: none;
-        }
-
-        .sidebar ul li {
-            margin-bottom: 10px;
-        }
-
-        .sidebar ul li a {
-            display: block;
-            padding: 10px;
-            color: #cbd5f5;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: 0.3s;
-        }
-
-        .sidebar ul li a:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-        }
-
-        .active a {
-            background: #2563eb;
-            color: white;
-        }
-
-        /* MAIN */
-        .main {
-            margin-left: 250px;
-            padding: 30px;
-            width: 100%;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            align-items: center;
-        }
-
-        .header h1 {
-            font-size: 22px;
-        }
-
-        /* USER NAME */
-        .user {
-            background: #fff;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        /* LOGOUT */
-        .sb-bottom {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
-        }
-
-        .nav-item.logout {
-            width: 100%;
-            background: rgba(239, 68, 68, 0.1);
-            color: #f87171;
-            border: none;
-            padding: 10px 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: 0.3s;
-            font-size: 14px;
-        }
-
-        .nav-item.logout:hover {
-            background: #ef4444;
-            color: white;
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 200px;
-            }
-
-            .main {
-                margin-left: 200px;
-                padding: 20px;
-            }
-        }
-
-        /* card */
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-            margin-bottom: 20px;
-        }
-
-        /*table */
-        .table-modern {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-modern thead {
-            background: #f8fafc;
-            color: #64748b;
-            font-size: 13px;
-        }
-
-        .table-modern th,
-        .table-modern td {
-            padding: 14px;
-            text-align: left;
-        }
-
-        .table-modern tbody tr {
-            border-top: 1px solid #e5e7eb;
-            transition: 0.2s;
-        }
-
-        .table-modern tbody tr:hover {
-            background: #f1f5f9;
-        }
-
-        /*badge */
-        .badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            color: white;
-        }
-
-        .badge.green {
-            background: #10b981;
-        }
-
-        .badge.red {
-            background: #ef4444;
-        }
-
-        .badge.orange {
-            background: #f59e0b;
-        }
-
-        /* pagination */
-        .pagination {
-            display: flex;
-            gap: 6px;
-            justify-content: center;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .pagination li {
-            list-style: none;
-        }
-
-        .pagination a,
-        .pagination span {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-            text-decoration: none;
-            color: #334155;
-            font-size: 13px;
-            transition: 0.2s;
-        }
-
-        .pagination a:hover {
-            background: #2563eb;
-            color: white;
-        }
-
-        .pagination .active span {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
-        }
-
-        .pagination .disabled span {
-            opacity: 0.5;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="dashboard">
-        <div class="sidebar">
-            <h2>Kepala</h2>
-            <ul>
-                <li class="{{ request()->routeIs('kepala.home') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.home') }}">Dashboard</a>
-                </li>
-
-                <li class="{{ request()->routeIs('kepala.petugas') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.petugas') }}">Kelola Petugas</a>
-                </li>
-                <li class="{{ request()->routeIs('kepala.laporan.anggota') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.laporan.anggota') }}"> Anggota</a>
-                </li>
-                <li class="{{ request()->routeIs('kepala.laporan.peminjaman') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.laporan.peminjaman') }}"> Laporan Peminjaman</a>
-                </li>
-
-                <li class="{{ request()->routeIs('kepala.laporan.denda') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.laporan.denda') }}"> Laporan Denda</a>
-                </li>
-                <li class="{{ request()->routeIs('kepala.security') ? 'active' : '' }}">
-                    <a href="{{ route('kepala.security') }}">
-                         Security Monitoring
-                    </a>
-                </li>
-            </ul>
-            <div class="sb-bottom">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="nav-item logout">
-                        Logout
-                    </button>
-                </form>
-            </div>
-        </div>
-        <div class="main">
-            <div class="header">
-                <h1>@yield('title', 'Dashboard')</h1>
-                <div class="user">
-                    {{ auth()->user()->name }}
-                </div>
-            </div>
-            @yield('content')
-        </div>
-    </div>
-    @yield('script')
-</body>
-
-</html>
+@section('sidebar-nav')
+    <a href="{{ route('kepala.home') }}" class="nav-link {{ request()->routeIs('kepala.home') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg></span>
+        <span>Dashboard</span>
+    </a>
+    <a href="{{ route('kepala.petugas') }}" class="nav-link {{ request()->routeIs('kepala.petugas') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg></span>
+        <span>Kelola Petugas</span>
+    </a>
+    <a href="{{ route('kepala.laporan.anggota') }}" class="nav-link {{ request()->routeIs('kepala.laporan.anggota') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></span>
+        <span>Anggota</span>
+    </a>
+    <a href="{{ route('kepala.laporan.peminjaman') }}" class="nav-link {{ request()->routeIs('kepala.laporan.peminjaman') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
+        <span>Laporan Peminjaman</span>
+    </a>
+    <a href="{{ route('kepala.laporan.denda') }}" class="nav-link {{ request()->routeIs('kepala.laporan.denda') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        <span>Laporan Denda</span>
+    </a>
+    <a href="{{ route('kepala.security') }}" class="nav-link {{ request()->routeIs('kepala.security') ? 'active' : '' }}">
+        <span class="nav-icon"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></span>
+        <span>Security Monitoring</span>
+    </a>
+@endsection

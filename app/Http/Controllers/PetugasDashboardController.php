@@ -346,14 +346,12 @@ class PetugasDashboardController extends Controller
             ? (int) floor($batas->diffInHours($today) / 24)
             : 0;
 
-        if ($terlambat > 0) {
-            $dendaPerHari = 5000;
-            $denda = $terlambat * $dendaPerHari * $p->jumlah;
-        }
+        $denda = $terlambat * 5000 * $p->jumlah;
 
         $p->update([
             'status' => 'dikembalikan',
             'tanggal_dikembalikan' => $today,
+            'terlambat' => $terlambat,
             'denda' => $denda,
             'status_pembayaran' => $denda > 0 ? 'belum' : 'lunas',
         ]);

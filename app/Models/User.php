@@ -16,7 +16,13 @@ class User extends Authenticatable
         'role',
         'no_telepon',
         'alamat',
+        'foto',
     ];
+
+    public function peminjamans()
+    {
+        return $this->hasMany(Peminjaman::class);
+    }
     protected $hidden = [
         'password',
         'remember_token',

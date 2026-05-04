@@ -1,356 +1,239 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — Perpustakaan</title>
+    <title>Login — Perpustakaan Digital</title>
+
+    {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+
+    {{-- Tailwind CSS v3 CDN --}}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    {{-- Alpine.js CDN --}}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
     <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        [x-cloak] { display: none !important; }
+
+        /* Subtle dot pattern overlay */
+        .bg-pattern {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #F0F2F5;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.60);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
         }
 
-        .card {
-            display: flex;
-            width: 820px;
-            max-width: 100%;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-            animation: fadeUp 0.5s ease both;
+        /* Input focus ring animation */
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25), 0 0 20px rgba(99, 102, 241, 0.08);
         }
 
+        /* Floating orbs */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.02); }
+        }
+        .orb-1 { animation: float 8s ease-in-out infinite; }
+        .orb-2 { animation: float-slow 12s ease-in-out infinite 2s; }
+        .orb-3 { animation: float 10s ease-in-out infinite 4s; }
+
+        /* Fade-up entrance */
         @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(24px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-
-        /* LEFT PANEL */
-        .panel-left {
-            background: linear-gradient(145deg, #2563EB 0%, #1D4ED8 60%, #1E40AF 100%);
-            width: 42%;
-            padding: 48px 36px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .panel-left::before {
-            content: '';
-            position: absolute;
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.06);
-            bottom: -60px;
-            left: -60px;
-        }
-
-        .panel-left::after {
-            content: '';
-            position: absolute;
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.06);
-            top: 30px;
-            right: -30px;
-        }
-
-        .panel-left .icon-book {
-            width: 52px;
-            height: 52px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 28px;
-            backdrop-filter: blur(4px);
-        }
-
-        .panel-left h1 {
-            font-size: 26px;
-            font-weight: 700;
-            color: #fff;
-            line-height: 1.3;
-            margin-bottom: 14px;
-        }
-
-        .panel-left p {
-            font-size: 13.5px;
-            color: rgba(255, 255, 255, 0.72);
-            line-height: 1.6;
-        }
-
-        /* RIGHT PANEL */
-        .panel-right {
-            background: #fff;
-            flex: 1;
-            padding: 48px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .panel-right h2 {
-            font-size: 20px;
-            font-weight: 700;
-            color: #111827;
-            margin-bottom: 6px;
-        }
-
-        .panel-right .subtitle {
-            font-size: 13px;
-            color: #6B7280;
-            margin-bottom: 28px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .form-group input {
-            width: 100%;
-            height: 42px;
-            border: 1.5px solid #E5E7EB;
-            border-radius: 10px;
-            padding: 0 14px;
-            font-family: inherit;
-            font-size: 14px;
-            color: #111827;
-            background: #F9FAFB;
-            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-            outline: none;
-        }
-
-        .form-group input:focus {
-            border-color: #2563EB;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .form-group input.is-invalid {
-            border-color: #EF4444;
-            background: #FFF5F5;
-        }
-
-        .invalid-feedback {
-            font-size: 12px;
-            color: #EF4444;
-            margin-top: 4px;
-        }
-
-        .forgot {
-            text-align: right;
-            margin-top: -8px;
-            margin-bottom: 20px;
-        }
-
-        .forgot a {
-            font-size: 12px;
-            color: #2563EB;
-            text-decoration: none;
-        }
-
-        .btn-primary {
-            width: 100%;
-            height: 44px;
-            background: #2563EB;
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-            letter-spacing: 0.01em;
-        }
-
-        .btn-primary:hover {
-            background: #1D4ED8;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.98);
-        }
-
-        .divider {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 18px 0;
-        }
-
-        .divider span {
-            font-size: 12px;
-            color: #9CA3AF;
-            white-space: nowrap;
-        }
-
-        .divider::before,
-        .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: #E5E7EB;
-        }
-
-        .register-link {
-            text-align: center;
-            font-size: 13px;
-            color: #6B7280;
-        }
-
-        .register-link a {
-            color: #2563EB;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .alert-error {
-            background: #FEF2F2;
-            border: 1px solid #FECACA;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 13px;
-            color: #DC2626;
-            margin-bottom: 16px;
-        }
-
-        .remember-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-
-        .remember-row input[type=checkbox] {
-            width: 15px;
-            height: 15px;
-            accent-color: #2563EB;
-            cursor: pointer;
-        }
-
-        .remember-row label {
-            font-size: 13px;
-            color: #6B7280;
-            cursor: pointer;
-        }
-
-        @media (max-width: 600px) {
-            .panel-left {
-                display: none;
-            }
-
-            .panel-right {
-                padding: 32px 24px;
-            }
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
     </style>
 </head>
+<body class="font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden"
+      style="background: #0f172a;">
 
-<body>
+    {{-- Background gradient layers --}}
+    <div class="fixed inset-0 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#0f172a]"></div>
+    <div class="fixed inset-0 bg-pattern"></div>
 
-    <div class="card">
-        <!-- LEFT -->
-        <div class="panel-left">
-            <div class="icon-book">
-                <svg width="26" height="26" fill="none" viewBox="0 0 24 24">
-                    <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                        stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    {{-- Floating decorative orbs --}}
+    <div class="fixed top-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full bg-indigo-600/10 blur-3xl orb-1 pointer-events-none"></div>
+    <div class="fixed bottom-[-15%] right-[-10%] w-[600px] h-[600px] rounded-full bg-purple-600/10 blur-3xl orb-2 pointer-events-none"></div>
+    <div class="fixed top-[40%] right-[20%] w-[300px] h-[300px] rounded-full bg-blue-600/5 blur-3xl orb-3 pointer-events-none"></div>
+
+    {{-- Main card --}}
+    <div class="relative z-10 w-full max-w-md animate-fade-up"
+         x-data="{ showPassword: false }">
+
+        {{-- Branding --}}
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25 mb-5">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                 </svg>
             </div>
-            <h1>Selamat Datang Kembali 👋</h1>
-            <p>Masuk ke sistem perpustakaan untuk mengakses koleksi buku, peminjaman, dan layanan lainnya.</p>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Perpustakaan Digital</h1>
+            <p class="text-slate-400 text-sm mt-1.5">Sistem Manajemen Perpustakaan</p>
         </div>
 
-        <!-- RIGHT -->
-        <div class="panel-right">
-            <h2>Login Akun</h2>
-            <p class="subtitle">Masukkan kredensial Anda untuk melanjutkan</p>
+        {{-- Glass card --}}
+        <div class="glass-card rounded-2xl p-7 sm:p-8 shadow-2xl shadow-black/20">
 
-            @if ($errors->any())
-                <div class="alert-error">
-                    {{ $errors->first() }}
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-white">Selamat Datang</h2>
+                <p class="text-slate-400 text-sm mt-1">Masukkan kredensial Anda untuk melanjutkan</p>
+            </div>
+
+            {{-- Flash messages --}}
+            @if(session('success'))
+                <div x-data="{ show: true }" x-show="show" x-cloak
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 mb-5">
+                    <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-emerald-300 text-sm font-medium">{{ session('success') }}</span>
+                    <button @click="show = false" class="ml-auto text-emerald-400/60 hover:text-emerald-400 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login') }}">
+            @if(session('error'))
+                <div x-data="{ show: true }" x-show="show" x-cloak
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="flex items-center gap-3 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 mb-5">
+                    <svg class="w-5 h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-red-300 text-sm font-medium">{{ session('error') }}</span>
+                    <button @click="show = false" class="ml-auto text-red-400/60 hover:text-red-400 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            @if(session('warning'))
+                <div x-data="{ show: true }" x-show="show" x-cloak
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-5">
+                    <svg class="w-5 h-5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+                    <span class="text-amber-300 text-sm font-medium">{{ session('warning') }}</span>
+                    <button @click="show = false" class="ml-auto text-amber-400/60 hover:text-amber-400 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            {{-- Form --}}
+            <form method="POST" action="{{ route('login') }}" class="space-y-5">
                 @csrf
 
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" placeholder="contoh@email.com"
-                        class="{{ $errors->has('email') ? 'is-invalid' : '' }}">
+                {{-- Email --}}
+                <div>
+                    <label for="email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Email</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           value="{{ old('email') }}"
+                           placeholder="contoh@email.com"
+                           class="input-glow w-full h-11 px-4 rounded-xl bg-slate-800/60 border border-slate-600/40 text-white placeholder-slate-500 text-sm font-medium outline-none transition-all duration-200 focus:border-indigo-500/60 focus:bg-slate-800/80 hover:border-slate-500/50 {{ $errors->has('email') ? 'border-red-500/60 bg-red-500/5' : '' }}">
                     @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <p class="mt-1.5 text-xs text-red-400 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password" placeholder="Masukkan password"
-                        class="{{ $errors->has('password') ? 'is-invalid' : '' }}">
+                {{-- Password --}}
+                <div>
+                    <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Password</label>
+                    <div class="relative">
+                        <input :type="showPassword ? 'text' : 'password'"
+                               id="password"
+                               name="password"
+                               placeholder="Masukkan password"
+                               class="input-glow w-full h-11 px-4 pr-11 rounded-xl bg-slate-800/60 border border-slate-600/40 text-white placeholder-slate-500 text-sm font-medium outline-none transition-all duration-200 focus:border-indigo-500/60 focus:bg-slate-800/80 hover:border-slate-500/50 {{ $errors->has('password') ? 'border-red-500/60 bg-red-500/5' : '' }}">
+                        <button type="button"
+                                @click="showPassword = !showPassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors">
+                            <svg x-show="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            <svg x-show="showPassword" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                            </svg>
+                        </button>
+                    </div>
                     @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <p class="mt-1.5 text-xs text-red-400 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="remember-row">
-                    <input type="checkbox" name="remember" id="remember">
-                    <label for="remember">Ingat saya</label>
+                {{-- Remember me --}}
+                <div class="flex items-center gap-3">
+                    <input type="checkbox"
+                           name="remember"
+                           id="remember"
+                           class="w-4 h-4 rounded border-slate-600 bg-slate-800/60 text-indigo-500 focus:ring-indigo-500/30 focus:ring-offset-0 cursor-pointer transition-colors">
+                    <label for="remember" class="text-sm text-slate-400 cursor-pointer select-none hover:text-slate-300 transition-colors">Ingat saya</label>
                 </div>
 
-                <button type="submit" class="btn-primary">Masuk</button>
+                {{-- Submit --}}
+                <button type="submit"
+                        class="w-full h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                    Masuk
+                </button>
             </form>
 
-            <div class="divider"><span>atau</span></div>
+            {{-- Divider --}}
+            <div class="flex items-center gap-3 my-6">
+                <div class="flex-1 h-px bg-slate-700/60"></div>
+                <span class="text-xs text-slate-500 font-medium">atau</span>
+                <div class="flex-1 h-px bg-slate-700/60"></div>
+            </div>
 
-            <p class="register-link">
-                Belum punya akun? <a href="{{ route('register') }}">Daftar Sekarang</a>
+            {{-- Register link --}}
+            <p class="text-center text-sm text-slate-400">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="text-indigo-400 font-semibold hover:text-indigo-300 transition-colors">Daftar Sekarang</a>
             </p>
         </div>
+
+        {{-- Footer --}}
+        <p class="text-center text-xs text-slate-600 mt-6">&copy; {{ date('Y') }} Perpustakaan Digital. All rights reserved.</p>
     </div>
 
 </body>
-
 </html>
